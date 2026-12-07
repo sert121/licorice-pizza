@@ -11,4 +11,4 @@ unstructured
 pydantic
 python-multipart
 python-dotenv
-'uvicorn[standard]'
+supertokens-python

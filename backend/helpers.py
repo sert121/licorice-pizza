@@ -114,37 +114,40 @@ def query_vector_store_qdrant(collection_name:str, questions:list, client_q: Qdr
     for i in range(len(response)):
         logger.info(f"#{i} {response[i].payload['page_content']}")
         page_content = response[i].payload['page_content']
+        reply = ''
         try:
-            summary = cohere_client.summarize(text=page_content)
+            # summary = cohere_client.summarize(text=page_content)
+            if i == 0:
+                messages = [
+                {"role": "system", "content": "You are a helpful assistant who is excellent at summarizing content of different types. Make sure you retain the most relevant details while summarizing."},
+                {"role": "user", "content": f"Summarize this text for me. Text: {page_content[:700]}"}
+                ]
+                # prompt = '''Generate a summary for the following text.
+                # TEXT: {page_content}
+                # SUMMARY:
+                # '''
 
+                response_openai = openai.ChatCompletion.create(
+                model="gpt-3.5-turbo", messages=messages, max_tokens=800)
 
-            # messages = [
-            # {"role": "system", "content": "You are a helpful assistant who is excellent at summarizing content of different types. Make sure you retain the most relevant details while summarizing."},
-            # {"role": "user", "content": f"Summarize this text for me. Text: {page_content[:700]}"}
-            # ]
-            # prompt = '''Generate a summary for the following text.
-            # TEXT: {page_content}
-            # SUMMARY:
-            # '''
-
-            # response_openai = openai.ChatCompletion.create(
-			# model="gpt-3.5-turbo", messages=messages, max_tokens=800)
-
-            # reply = response_openai['choices'][0]['message']['content']
-
+                reply = response_openai['choices'][0]['message']['content']
+            else:
+                # reply is the same as text completion
+                reply = page_content
 
             # logger.info(f"summary: {reply}")
 
             # summarized_responses['result'][i]['summary'] = reply
             # summarized_responses['result'][i]['page_content'] = page_content
             # logger.info(f"summary: {reply}")
-            logger.info(f"summary: {summary}")
+            # logger.info(f"summary: {summary}")
         except Exception as exception:
             logger.error(exception)
             logger.info("the exception is:...")
             logger.info(exception)
             # summary = None
-        d = {'summary':summary.summary,'page_content':page_content}
+        # d = {'summary':summary.summary,'page_content':page_content} 
+        d = {'summary':reply,'page_content':page_content}
         summarized_responses['result'].append(d)
         
     return summarized_responses

@@ -99,8 +99,8 @@ async def add_docs(collection_name: Annotated[str,Form()], uploaded_file: Upload
     
     user_id = session.get_user_id()
     logger.info(f'user name {session.get_user_id()}')
-    collection_name = f'{user_id}_{collection_name}'
-    
+    collection_name_modified = f'{user_id}_{collection_name}'
+
     newpath = f'./files/{user_id}'
 
     if not os.path.exists(newpath):
@@ -119,16 +119,16 @@ async def add_docs(collection_name: Annotated[str,Form()], uploaded_file: Upload
         return {"info": f"Error saving file {uploaded_file.filename}"}
     
     try:
-        results = client_q.get_collection(collection_name=collection_name)
+        results = client_q.get_collection(collection_name=collection_name_modified)
         d = results.json()
         d2 = json.loads(d)
         if d2['status'] =='green':
             add_texts_vector_store(client_q = client_q,local_path_pdf=file_location, collection_name=collection_name)
-            return {"info": f"Docs added to {collection_name}"}
+            return {"info": f"Docs added to {collection_name_modified}"}
         
     except Exception as e:
         # there was no collection by this name
-
+        logger.error(f"This exception happened: {e}")
         create_collection_qdrant(collection_name=collection_name, client_q=client_q)
         logger.info(f'created collection ..step 1')
         # create vector store from text

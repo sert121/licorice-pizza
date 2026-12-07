@@ -40,7 +40,7 @@ import {theme} from './theme';
 SuperTokens.init({
   appInfo: {
       appName: "licoricepizza",
-      apiDomain: "http://localhost:8000",
+      apiDomain: "https://licorice-backend.onrender.com",
       websiteDomain: "http://localhost:3000",
       apiBasePath: "/auth",
       websiteBasePath: "/auth"
@@ -55,10 +55,6 @@ SuperTokens.init({
 
 
 function App() {
-  // localStorage.setItem('colorMode', JSON.stringify(testObject));
-  localStorage.setItem('chakra-ui-color-mode', 'dark');
-  // localStorage.removeItem('chakra-ui-color-mode');
-  let { colorMode, toggleColorMode } = useColorMode('dark')
 
 return(
 
@@ -67,7 +63,7 @@ return(
   <Routes>
 
   <Route path="/" element={<SessionAuth>
-  <ChakraProvider theme={theme}><SidebarWithHeader>
+  <ChakraProvider><SidebarWithHeader>
 
     <HomeSearch></HomeSearch>
     </SidebarWithHeader></ChakraProvider>

@@ -19,12 +19,12 @@ import {
   
 import { motion } from "framer-motion";
 
-  export default function SearchResultCard({title_text, body_text, badge_text, badge_color }) {
+  export default function SearchResultCard({title_text,summary_text, body_text, badge_text, badge_color }) {
     return (
         <>
         <Card  backdropFilter="blur(5px)" size={'md'} as={motion.div}  variant={'outline'} whileHover={{ scale: 1.05 }}  transition='0.1s linear' animate={{y:-20}}>
             <CardHeader paddingBottom={0}>
-                <HStack> <Heading size='md'> {title_text} </Heading> <Badge  fontSize={'0.8em'} variant={'subtle'} colorScheme='pink'>{badge_text}</Badge></HStack>
+                <HStack> <Heading size='md'> Result </Heading> <Badge  fontSize={'0.8em'} variant={'subtle'} colorScheme='pink'>{badge_text}</Badge></HStack>
      
             </CardHeader>
         <CardBody margin={0}>
@@ -34,6 +34,7 @@ import { motion } from "framer-motion";
                 </Text>
             </Stack>
         </CardBody>
+
         <CardFooter paddingTop={0}>
             <HStack>
                 <HStack>
@@ -45,4 +46,4 @@ import { motion } from "framer-motion";
         </Card>
     </>
     );
-  }
+}

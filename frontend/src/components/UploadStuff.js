@@ -14,9 +14,12 @@ import {
     Input,
   } from '@chakra-ui/react';
   import React from 'react';
-  
+
+import { useToast } from '@chakra-ui/react'
+import axiosInstance from '../axios';
 
 export default function UploadStuff() {
+      const toast = useToast()
 
     const [file, setFile] = React.useState();
 
@@ -32,20 +35,45 @@ export default function UploadStuff() {
       if (!file) {
         return;
       }
-      fetch('https://httpbin.org/post', {
+      //  update the location
+      fetch('http://localhost:8000/api/add_docs', {
         method: 'POST',
-        body: file,
+        upload_file: file,
+        collection_name:'default_collection',
         // 👇 Set headers manually for single file upload
         headers: {
           'content-type': file.type,
           'content-length': `${file.size}`, // 👈 Headers need to be a string
         },
       })
-        .then((res) => res.json())
+        .then((res) => {res.json();
+
+        })
         .then((data) => console.log(data, 'uploaded'))
         .catch((err) => console.error(err, 'error'));
 
     };
+
+    const handleSubmitFile = (e) => {
+      e.preventDefault();
+      
+      let postData = new FormData();
+      postData.append('uploaded_file', file);
+      postData.append('collection_name', 'default_collection');
+      axiosInstance.post(`/api/add_docs`, postData)
+      .then((res) => {		
+        console.log(res.data);   
+        toast({
+          title: 'Uploaded Successfully',
+          description: "We've added the document to our index.",
+          status: 'success',
+          duration: 9000,
+          isClosable: true,
+        })
+        setFile('')
+        // history.push('/')
+      });
+    }
 
 
     return (
@@ -55,7 +83,6 @@ export default function UploadStuff() {
             backgroundColor="white"
             boxShadow="md"
             borderRadius="md"
-        
             p={26}
             flexDirection="column"
             display="flex"
@@ -65,19 +92,18 @@ export default function UploadStuff() {
             alignItems="space-between"
           >
             <Text fontSize="md" fontWeight="bold" color="blue.800" pb={2}>
-                Fetch Legal Documents Locally
+                Add Local Notes
             </Text>
             <Input type={'file'} borderWidth={'0em'} p={2} pb={8} onChange={handleFileChange}></Input>
-            <Button onClick={handleUploadClick} p={2} mt={4} variant="solid" size="md">
+            <Button onClick={handleSubmitFile} p={2} mt={4} variant="solid" size="md">
               Embed
             </Button>
           </Box>
 
-          <Box
+          {/* <Box
             backgroundColor="white"
             boxShadow="md"
             borderRadius="md"
-        
             p={26}
             flexDirection="column"
             display="flex"
@@ -87,13 +113,13 @@ export default function UploadStuff() {
             alignItems="space-between"
           >
             <Text fontSize="md" fontWeight="bold" color="blue.700" pb={2}>
-                Upload Notion Database
+                Add Notion Database
             </Text>
             <Input type={'file'} borderWidth={'0em'} p={2} pb={8} onChange={handleFileChange}></Input>
             <Button onClick={handleUploadClick} p={2} mt={4} variant="solid" size="md">
               Embed
             </Button>
-          </Box>
+          </Box> */}
 
 
         </Stack>

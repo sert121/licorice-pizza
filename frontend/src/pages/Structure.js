@@ -41,8 +41,6 @@ import { signOut } from "supertokens-auth-react/recipe/passwordless";
 const LinkItems= [
   { name: 'Home', icon: FiHome , href: '/'},
   { name: 'Integrations', icon: FiTrendingUp, href: '/integrations' },
-  { name: 'Contact', icon: FiStar, href: '/contact' },
-  { name: 'Settings', icon: FiSettings, href: '/settings' },
 ];
 
 export default function SidebarWithHeader({children}) {
@@ -185,7 +183,7 @@ const MobileNav = ({ onOpen, ...rest }) => {
                 <Avatar
                   size={'sm'}
                   src={
-                    'https://images.unsplash.com/photo-1619946794135-5bc917a27793?ixlib=rb-0.3.5&q=80&fm=jpg&crop=faces&fit=crop&h=200&w=200&s=b616b2c5b373a80ffc9636ba24f7a4a9'
+                    'https://static.wikia.nocookie.net/logopedia/images/6/6f/Radioheadmodifiedbear.svg'
                   }
                 />
                 <VStack
@@ -193,10 +191,7 @@ const MobileNav = ({ onOpen, ...rest }) => {
                   alignItems="flex-start"
                   spacing="1px"
                   ml="2">
-                  <Text fontSize="sm">William Shockley</Text>
-                  <Text fontSize="xs" color="gray.600">
-                    Admin
-                  </Text>
+
                 </VStack>
                 <Box display={{ base: 'none', md: 'flex' }}>
                   <FiChevronDown />
@@ -206,9 +201,9 @@ const MobileNav = ({ onOpen, ...rest }) => {
             <MenuList
               bg={useColorModeValue('white', 'gray.900')}
               borderColor={useColorModeValue('gray.200', 'gray.700')}>
-              <MenuItem>Profile</MenuItem>
-              <MenuItem>Settings</MenuItem>
-              <MenuDivider />
+              {/* <MenuItem>Profile</MenuItem> */}
+              {/* <MenuItem>Settings</MenuItem> */}
+              {/* <MenuDivider /> */}
               <MenuItem onClick={onLogout}>Sign out</MenuItem>
             </MenuList>
           </Menu>

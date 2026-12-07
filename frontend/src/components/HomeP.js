@@ -22,12 +22,16 @@ import ModalCard from './Modal';
 import Card from './ChatCard'
 import { SearchIcon } from '@chakra-ui/icons'
 import { motion } from "framer-motion";
-
+import { Skeleton, SkeletonCircle, SkeletonText } from '@chakra-ui/react'
 
 export default function HomeSearch() {
 
   const [searchValue, setSearchValue] = React.useState('')
   const [headerVisible, setHeaderVisible] = React.useState(true)
+  const [skeletonProgress, setSkeletonProgress] = React.useState(false)
+
+  const [cards, setCards] = React.useState([])
+
   const [showCards, setCardsVisible] = React.useState(false)
   const [modalVisible, setModalVisible] = React.useState(false)
 
@@ -39,6 +43,7 @@ export default function HomeSearch() {
 
   
  
+
   const show = {
     opacity: 1,
     display: "block"
@@ -74,9 +79,27 @@ export default function HomeSearch() {
 
   function handleSubmit(e) {
     e.preventDefault();
+    setSkeletonProgress(true);
+    setCards([])
     console.log('The link was clicked.');
-    setHeaderVisible(!headerVisible)
-    setCardsVisible(!showCards)
+    
+     
+      axiosInstance
+          .post(`/api/query_vec_store/`,{
+            'query': searchValue,
+            'collection_name': 'default_collection'
+          })
+          .then((res) => {
+              setCards(res.data.result);
+              setSkeletonProgress(false);
+            })    
+          .catch(err => {
+              console.log(err)   
+              setSkeletonProgress(false);
+          });
+
+    setHeaderVisible(false);
+    setCardsVisible(true);
 
   }
   //  onchange handler function
@@ -90,6 +113,7 @@ export default function HomeSearch() {
     setModalVisible(!modalVisible)
   }
 
+ 
   return (
     <>
 
@@ -103,7 +127,7 @@ export default function HomeSearch() {
             fontWeight={800}
             fontSize={{ base: '2xl', sm: '4xl', md: '6xl' }}
             lineHeight={'90%'}>
-            Search across <hspace></hspace> 
+            <Text as={'span'}>Search across </Text>
             <Text as={'span'} color={'purple.400'}>
               internal databases
             </Text>
@@ -111,8 +135,8 @@ export default function HomeSearch() {
           {/* <Text as = {motion.div} 
                 animate={headerVisible ? show : hide} color={'gray.500'}> */}
                 <Text>
-         Simply upload your documents and get started! We'll take care of the rest.
-          </Text>
+               Simply upload your documents and get started! We'll take care of the rest.
+              </Text>
 
           <HStack>
           
@@ -134,28 +158,50 @@ export default function HomeSearch() {
             alignSelf={'stretch'}
             position={'relative'}>
 
-              
+              {
+                skeletonProgress ?
+                <>
+                  <Skeleton height="40px" />
+                  <Skeleton height="40px" />
+                  <Skeleton height="40px" />
+                </> :
+                <></>
 
-            {showCards && 
-            
-            <>
-              <>
-            <SearchMainCard></SearchMainCard>
-              </>
-            
-            
-            
+              }
 
-              <SearchResultCard body_text={'Locust is an open-source load testing tool that allows users to define and run load tests on web applications and APIs. It is written in Python and is designed to simulate thousands of users concurrently interacting with a target system, in order to measure its performance under different loads.'}
-              title_text={'Locust Settings'}
-                badge_text={'Confluence'}>
-              
-            </SearchResultCard>
-         
+           { (cards!==[] && cards.length > 0) ?
+
+                <>
+                  <SearchMainCard
+                    summary_text={cards[0].summary}
+                    body_text={cards[0].page_content}
+                    badge_text={'Local'}
+                    onClick={handleMainCard}
+                    />
+                    { (cards.length) > 1 ?
+                        <>
+                          { cards.slice(1).map((card) => (
+                            <SearchResultCard
+                            summary_text={card.summary}
+                            body_text={card.page_content}
+                            badge_text={'Local'}/>     
+                            ))
+                          }
+                        </>
+                      :
+                      <> </>
 
 
-            </>
-            }
+
+                    }
+
+               </>
+                :
+                <></>
+                
+              }
+                
+            
           </Stack>
         </Stack>
       </Container>
